@@ -45,7 +45,7 @@ export function RecentDrops() {
         <ul className="recent-list" data-testid="recent-list">
           {items.map((d) => (
             <li key={d.id}>
-              <Link className="recent-item" href={`/s/${d.id}`}>
+              <Link className="recent-item" href={`/s/${d.id}`} prefetch={false}>
                 <span className="recent-title">{d.title}</span>
                 <MiniWave peaks={d.peaks} />
                 <span className="recent-meta">
