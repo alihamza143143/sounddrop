@@ -1,0 +1,41 @@
+# Runs the Playwright smoke test against a deployed URL on Linux, where Playwright's
+# WebKit has the Web Audio API (the Windows build does not). Start it by hand:
+#   gh workflow run smoke --field base_url=https://sounddrop.<account>.workers.dev
+name: smoke
+on:
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: Deployed URL to test
+        required: true
+      projects:
+        description: Playwright projects (space separated)
+        required: false
+        default: chromium-360 chromium-1280 webkit-iphone-360 webkit-1280
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Smoke test (headed, under xvfb)
+        env:
+          BASE_URL: ${{ inputs.base_url }}
+          PROJECTS: ${{ inputs.projects }}
+        run: |
+          args=""
+          for p in $PROJECTS; do args="$args --project=$p"; done
+          xvfb-run --auto-servernum npx playwright test --headed $args
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: smoke-results
+          path: |
+            smoke-shots/
+            playwright-report/
+          retention-days: 7

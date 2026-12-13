@@ -1,0 +1,50 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "sounddrop",
+  // Custom entry: re-exports the OpenNext fetch handler and adds the Queue consumer.
+  "main": "worker.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "sounddrop"
+    }
+  ],
+  // Audio clips live in Workers KV with a 7-day expiry (free plan, no billing method needed).
+  "kv_namespaces": [
+    {
+      "binding": "AUDIO",
+      "id": "4d24bf5dbade469fb370bad59fea729b"
+    }
+  ],
+  "queues": {
+    "producers": [
+      {
+        "binding": "JOBS",
+        "queue": "sounddrop-jobs"
+      }
+    ],
+    "consumers": [
+      {
+        "queue": "sounddrop-jobs",
+        "max_batch_size": 5,
+        "max_batch_timeout": 1,
+        "max_retries": 5
+      }
+    ]
+  },
+  "vars": {
+    // Uploads allowed per IP per rolling hour.
+    "UPLOADS_PER_HOUR": "10",
+    // Uploads allowed per day across everyone; keeps the demo inside KV's free limits.
+    "UPLOADS_PER_DAY": "100"
+  },
+  "observability": {
+    "enabled": true
+  }
+}

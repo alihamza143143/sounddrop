@@ -1,0 +1,4 @@
+# Copy to .dev.vars (git-ignored) and fill in.
+NEXTJS_ENV=development
+DATABASE_URL="postgres://user:password@host/db?sslmode=require"
+IP_SALT="any-long-random-string"
