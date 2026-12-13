@@ -4,6 +4,8 @@ Drop an audio file, get a share link with a waveform player. The first 30 second
 
 **Live:** https://sounddrop.alihamza891840.workers.dev
 
+![Share page with the waveform player](docs/share-page.png)
+
 It's a small learning project. I built it to learn Cloudflare Workers, Hono, Drizzle and Queues end to end on something real, not as production experience.
 
 ## What happens when you share a clip

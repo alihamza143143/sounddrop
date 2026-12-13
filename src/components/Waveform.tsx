@@ -61,13 +61,14 @@ export function Waveform({ peaks, time, duration, onSeek }: Props) {
     const gap = 1;
     const n = Math.max(1, Math.floor(size.w / (barW + gap)));
     const bars = fit(peaks, n);
+    const loudest = Math.max(0.05, ...bars); // scale to the clip's loudest point, like most players
     const step = size.w / n;
     const mid = size.h / 2;
     const progressX = duration > 0 ? (Math.min(time, duration) / duration) * size.w : 0;
 
     for (let i = 0; i < n; i++) {
       const x = i * step;
-      const h = Math.max(2, bars[i] * (size.h - 6));
+      const h = Math.max(2, (bars[i] / loudest) * (size.h - 6) * 0.92);
       ctx.fillStyle = x + barW / 2 <= progressX ? PLAYED : UNPLAYED;
       ctx.fillRect(x, mid - h / 2, Math.max(1, step - gap), h);
     }
